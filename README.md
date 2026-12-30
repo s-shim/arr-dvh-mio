@@ -31,10 +31,24 @@ Target [50, 55] Gy; Core V25 <= 10% (k = 26 of 260); 3-cm normal-tissue ring V30
 | ARR + ART swap polish | simplex | cloud CPU | 6 | 597.64, 596.39, 589.71, 590.99, 590.57, 606.21 |
 | batched ARR + ART, single seed | PDHG + simplex check | GTX 1060 | 2 | 580.28, 580.61 |
 | batched ARR + ART, single seed, reset after 2 rounds | PDHG + simplex check | GTX 1060 | 2 | 580.28, 582.54 |
-| **batched ARR + ART, 4 independent chains** | PDHG + simplex check | GTX 1060 | 2 | **577.07, 562.43** |
+| **batched ARR + ART, 4 independent chains** | PDHG + simplex check | GTX 1060 | 6 | **577.07, 562.43, 582.58, 572.65, 578.93, 576.48** |
+
+Summary over seeds 1–6 (300 s each):
+
+| method | mean | sd | best | worst | mean vs ART |
+|---|---|---|---|---|---|
+| ARR + ART, simplex (cloud CPU, 2 cores) | 595.25 | 6.29 | 589.71 | 606.21 | −0.47% |
+| **batched ARR + ART, 4 chains (GTX 1060)** | **575.02** | 6.97 | **562.43** | 582.58 | **−3.85%** |
+
+- The distributions do not overlap: the worst GPU run beats the best simplex run.
+  One-sided Mann–Whitney U = 0, p = 0.001 (simplex ARR + ART vs ART alone: Wilcoxon p = 0.31).
+- All six GPU solutions were re-solved with simplex and their doses recomputed: objectives match the logs,
+  and both OARs use exactly their DVH allowance (Core 26/26, ring 1325/1325 voxels above threshold).
+- The runs differ in hardware (GTX 1060 + desktop CPU vs 2-core cloud CPU), so the comparison is
+  "same wall-clock budget", not an algorithm-only comparison.
 
 Every reported value is an exact simplex value whose DVH feasibility was rechecked independently.
-562.43 is 6.0% below ART. With no useful lower bound, the optimality gap is unknown.
+The best, 562.43, is 6.0% below ART. With no useful lower bound, the optimality gap is unknown.
 
 PDHG oracle accuracy vs simplex (26 reference candidates, GTX 1060, float32): median / max relative error
 1.15% / 1.78% at 3,000 iterations, 0.25% / 0.35% at 10,000, 0.02% / 0.07% at 30,000; all 26 solutions DVH-feasible.
@@ -67,5 +81,6 @@ with model status "Not Set".
 
 ## Next steps
 - Lower bound (HiGHS MIP with a time limit, or a stronger formulation than Big-M).
-- More seeds and chain counts; longer budgets; A100 runs (Jetstream2 GPU).
+- Re-run simplex ARR + ART on the same desktop CPU for a hardware-matched comparison.
+- Chain counts (8, 16) and longer budgets (900 s) to reduce the run-to-run spread; A100 runs (Jetstream2 GPU).
 - Proton case (`gen_dij.py proton`, 10,682 spots).
