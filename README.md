@@ -26,7 +26,7 @@ Target [50, 55] Gy; Core V25 <= 10% (k = 26 of 260); 3-cm normal-tissue ring V30
 | method | oracle | hardware | runs | best objective |
 |---|---|---|---|---|
 | y = 0 (all OAR voxels strict) | simplex | – | – | 11,503 |
-| ART (deterministic) | simplex | cloud CPU, 2 cores | 1 | 598.07 (47 s) |
+| ART (deterministic) | simplex | cloud CPU, 2 cores / desktop CPU | 1 | 598.07 (47 s / 35.5 s) |
 | ARR as in the paper (centroid seed) | simplex | cloud CPU | 1 | 9,493 |
 | ARR + ART swap polish | simplex | cloud CPU | 6 | 597.64, 596.39, 589.71, 590.99, 590.57, 606.21 |
 | ARR + ART swap polish | simplex | desktop CPU (same machine as GPU runs) | 6 | 597.64, 596.39, 589.71, 590.99, 590.57, 591.39 |
@@ -72,6 +72,20 @@ Summary over seeds 1–6 (300 s each):
   drops from about 635 to about 578. The chain seeds need about a dozen rounds to concentrate
   near their incumbents before the polish reaches the better region; 300 s stops before that.
 - Mean 544.75 is 8.9% below ART; best 541.73 (9.4% below ART).
+
+### Same machine, by elapsed time (desktop: GTX 1060 + its CPU)
+ART is deterministic: it stops at its fixed point (18 LPs) and cannot use more time.
+
+| method | time | objective |
+|---|---|---|
+| ART (simplex) | 35.5 s | 598.07 |
+| batched ARR + ART, 4 chains: end of round 1 (6 seeds) | 44-46 s | mean 587.24 (576.48-598.31; 5 of 6 below ART) |
+| same, 300 s (6 seeds) | 300 s | mean 575.02 |
+| same, 900 s (3 seeds) | 900 s | mean 544.75 |
+| same, 3600 s (3 seeds) | 3600 s | mean 506.54 |
+
+At ART's own running time (35.5 s) the batched method has no result yet (its first round ends at 44-46 s,
+including about 10 s of setup and compilation); from the first round on it is ahead in 5 of 6 seeds.
 
 ### Long runs (4 chains, 3600 s, seeds 1-3)
 Best exact value found by each elapsed time (the first 900 s repeat the 900 s runs):
