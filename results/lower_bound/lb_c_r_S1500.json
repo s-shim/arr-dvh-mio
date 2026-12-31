@@ -1,0 +1,10 @@
+{
+ "exact": [
+  "c",
+  "r"
+ ],
+ "time": 520.0286099910736,
+ "bound": 0.0,
+ "relaxation_incumbent": 170.6558196199571,
+ "status": "Time limit reached"
+}

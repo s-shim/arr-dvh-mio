@@ -33,6 +33,9 @@ Target [50, 55] Gy; Core V25 <= 10% (k = 26 of 260); 3-cm normal-tissue ring V30
 | batched ARR + ART, single seed | PDHG + simplex check | GTX 1060 | 2 | 580.28, 580.61 |
 | batched ARR + ART, single seed, reset after 2 rounds | PDHG + simplex check | GTX 1060 | 2 | 580.28, 582.54 |
 | **batched ARR + ART, 4 independent chains** | PDHG + simplex check | GTX 1060 | 6 | **577.07, 562.43, 582.58, 572.65, 578.93, 576.48** |
+| batched ARR + ART, 8 chains | PDHG + simplex check | GTX 1060 | 3 | 584.84, 579.25, 574.48 |
+| batched ARR + ART, 16 chains | PDHG + simplex check | GTX 1060 | 3 | 580.32, 579.45, 588.75 |
+| **batched ARR + ART, 4 chains, 900 s** | PDHG + simplex check | GTX 1060 | 3 | **550.27, 541.73, 542.26** |
 
 Summary over seeds 1–6 (300 s each):
 
@@ -52,8 +55,39 @@ Summary over seeds 1–6 (300 s each):
   distributions still do not overlap (one-sided Mann-Whitney U = 0, p = 0.001; mean gap 17.76).
   The gain comes from running hundreds of trials per budget (768-896 walkers vs 7-11 trials), not from the CPU.
 
+### Chains and time budget (seeds 1-3)
+| setting | seed 1 | seed 2 | seed 3 | mean | rounds |
+|---|---|---|---|---|---|
+| 4 chains, 300 s | 577.07 | 562.43 | 582.58 | 574.03 | 6-7 |
+| 8 chains, 300 s | 584.84 | 579.25 | 574.48 | 579.53 | 4-5 |
+| 16 chains, 300 s | 580.32 | 579.45 | 588.75 | 582.84 | 3 |
+| **4 chains, 900 s** | **550.27** | **541.73** | **542.26** | **544.75** | 20-21 |
+
+- More chains did not help at 300 s: each chain adds its own simplex checks and polish per round,
+  so rounds get longer and fewer. The comparison mixes "more chains" with "fewer rounds".
+- A longer budget helps a lot. The 900 s runs repeat the 300 s runs for their first 300 s (same seeds),
+  plateau until about round 12 (550-600 s), then improve in all three seeds over rounds 13-17
+  (e.g. seed 1: 577.07 -> 550.27; seed 3: 582.58 -> 542.26), while the median PDHG walker value
+  drops from about 635 to about 578. The chain seeds need about a dozen rounds to concentrate
+  near their incumbents before the polish reaches the better region; 300 s stops before that.
+- Mean 544.75 is 8.9% below ART; best 541.73 (9.4% below ART).
+
 Every reported value is an exact simplex value whose DVH feasibility was rechecked independently.
-The best, 562.43, is 6.0% below ART. With no useful lower bound, the optimality gap is unknown.
+The best, 541.73, is 9.4% below ART. With no useful lower bound, the optimality gap is unknown.
+
+### Lower bounds (lower_bound.py)
+Partial relaxations are valid lower bounds: relax some OAR binaries to [0,1] (for one OAR alone this
+is its convex hull) or keep the DVH limit on a subset of ring voxels only. HiGHS, cloud CPU:
+
+| relaxation | time | dual bound | best point of the relaxation |
+|---|---|---|---|
+| Core exact (260 binaries), ring relaxed | 540 s | 0 | 171.46 |
+| Core exact + ring top-1500 voxels exact (by dose in the 562.43 solution), rest of ring dropped | 520 s | 0 | 170.66 |
+
+The root LP bound is 0 in every case, so branch-and-bound makes no progress. Both relaxations have
+points near 170, so even solved to optimality they bound the optimum by at most about 170. Most of the
+objective is driven by the ring DVH limit; a useful bound needs it handled exactly (stronger
+formulation, cuts or decomposition).
 
 PDHG oracle accuracy vs simplex (26 reference candidates, GTX 1060, float32): median / max relative error
 1.15% / 1.78% at 3,000 iterations, 0.25% / 0.35% at 10,000, 0.02% / 0.07% at 30,000; all 26 solutions DVH-feasible.
@@ -72,6 +106,7 @@ Throughput at 3,000 iterations: 1,347 ms per LP alone, 32 ms per LP in batches o
 | batch_arr.py | batched ARR + ART with independent chains on the PDHG oracle |
 | results/simplex, results/gpu | logs (json) and best solutions (npz: y masks per OAR and x) |
 | README_desktop.md | setup for a local NVIDIA GPU (WSL, jax[cuda12]) |
+| lower_bound.py, results/lower_bound | partial-relaxation lower bounds (HiGHS MIP) |
 
 ## Reproduce
 ```bash
@@ -85,6 +120,8 @@ Note: all HiGHS instances in one process must use the same `threads` value, othe
 with model status "Not Set".
 
 ## Next steps
-- Lower bound (HiGHS MIP with a time limit, or a stronger formulation than Big-M).
-- Chain counts (8, 16) and longer budgets (900 s) to reduce the run-to-run spread; A100 runs (Jetstream2 GPU).
+- Longer budgets (1800-3600 s) and more seeds; fix the simplex work per round so that chain counts can be compared fairly.
+- Local optimality check of the best solution: screen all single swaps (spared <-> strict voxel) with the PDHG oracle.
+- Lower bound: stronger formulation than Big-M for the ring DVH limit.
+- A100 runs (Jetstream2 GPU); proton case.
 - Proton case (`gen_dij.py proton`, 10,682 spots).
