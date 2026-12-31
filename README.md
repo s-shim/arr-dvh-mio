@@ -35,7 +35,8 @@ Target [50, 55] Gy; Core V25 <= 10% (k = 26 of 260); 3-cm normal-tissue ring V30
 | **batched ARR + ART, 4 independent chains** | PDHG + simplex check | GTX 1060 | 6 | **577.07, 562.43, 582.58, 572.65, 578.93, 576.48** |
 | batched ARR + ART, 8 chains | PDHG + simplex check | GTX 1060 | 3 | 584.84, 579.25, 574.48 |
 | batched ARR + ART, 16 chains | PDHG + simplex check | GTX 1060 | 3 | 580.32, 579.45, 588.75 |
-| **batched ARR + ART, 4 chains, 900 s** | PDHG + simplex check | GTX 1060 | 3 | **550.27, 541.73, 542.26** |
+| batched ARR + ART, 4 chains, 900 s | PDHG + simplex check | GTX 1060 | 3 | 550.27, 541.73, 542.26 |
+| **batched ARR + ART, 4 chains, 3600 s** | PDHG + simplex check | GTX 1060 | 3 | **506.43, 503.61, 509.59** |
 
 Summary over seeds 1–6 (300 s each):
 
@@ -72,8 +73,24 @@ Summary over seeds 1–6 (300 s each):
   near their incumbents before the polish reaches the better region; 300 s stops before that.
 - Mean 544.75 is 8.9% below ART; best 541.73 (9.4% below ART).
 
+### Long runs (4 chains, 3600 s, seeds 1-3)
+Best exact value found by each elapsed time (the first 900 s repeat the 900 s runs):
+
+| seed | 300 s | 900 s | 1800 s | 2700 s | 3600 s | rounds |
+|---|---|---|---|---|---|---|
+| 1 | 577.07 | 550.27 | 526.11 | 514.17 | 506.43 | 114 |
+| 2 | 562.43 | 541.73 | 521.94 | 509.74 | 503.61 | 116 |
+| 3 | 582.58 | 542.26 | 527.09 | 513.59 | 509.59 | 112 |
+| mean | 574.03 | 544.75 | 525.05 | 512.50 | 506.54 | |
+
+- Still improving at 3600 s: each run found its final value in its last few rounds
+  (seed 2 in its very last round). Gains per 900 s shrink (about 20, 13, 6) but have not stopped.
+- At 3600 s all four chains of each run end within about 12 of each other (e.g. seed 2: 508.81, 512.49,
+  503.61, 507.41), and the three seeds end within 6 of each other: the run-to-run spread shrinks with time.
+- Mean 506.54 is 15.3% below ART; best 503.61 is 15.8% below ART.
+
 Every reported value is an exact simplex value whose DVH feasibility was rechecked independently.
-The best, 541.73, is 9.4% below ART. With no useful lower bound, the optimality gap is unknown.
+The best, 503.61, is 15.8% below ART. With no useful lower bound, the optimality gap is unknown.
 
 ### Lower bounds (lower_bound.py)
 Partial relaxations are valid lower bounds: relax some OAR binaries to [0,1] (for one OAR alone this
@@ -120,7 +137,7 @@ Note: all HiGHS instances in one process must use the same `threads` value, othe
 with model status "Not Set".
 
 ## Next steps
-- Longer budgets (1800-3600 s) and more seeds; fix the simplex work per round so that chain counts can be compared fairly.
+- Budgets beyond 3600 s (still improving at 3600 s); fix the simplex work per round so that chain counts can be compared fairly.
 - Local optimality check of the best solution: screen all single swaps (spared <-> strict voxel) with the PDHG oracle.
 - Lower bound: stronger formulation than Big-M for the ring DVH limit.
 - A100 runs (Jetstream2 GPU); proton case.
