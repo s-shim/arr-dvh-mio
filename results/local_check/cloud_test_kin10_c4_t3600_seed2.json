@@ -1,0 +1,22 @@
+{
+ "args": {
+  "sol": "results/gpu/best_batch_arr_c4_t3600_centroid_2.npz",
+  "kin": 10,
+  "kout": 10,
+  "B": 64,
+  "iters": 1000,
+  "recheck": 6,
+  "time": 450.0
+ },
+ "final": 502.02045548398826,
+ "history": [
+  {
+   "t": 464.9636788368225,
+   "incumbent": 503.60977453326296,
+   "n_swaps": 6184,
+   "n_pdhg_better": 0,
+   "best_pdhg": 505.6191101074219,
+   "best_exact": 502.020455484179
+  }
+ ]
+}

@@ -138,6 +138,7 @@ Throughput at 3,000 iterations: 1,347 ms per LP alone, 32 ms per LP in batches o
 | results/simplex, results/gpu | logs (json) and best solutions (npz: y masks per OAR and x) |
 | README_desktop.md | setup for a local NVIDIA GPU (WSL, jax[cuda12]) |
 | lower_bound.py, results/lower_bound | partial-relaxation lower bounds (HiGHS MIP) |
+| local_check.py, results/local_check | single-swap local optimality check and descent (PDHG screen, simplex verify) |
 
 ## Reproduce
 ```bash
@@ -152,7 +153,8 @@ with model status "Not Set".
 
 ## Next steps
 - Budgets beyond 3600 s (still improving at 3600 s); fix the simplex work per round so that chain counts can be compared fairly.
-- Local optimality check of the best solution: screen all single swaps (spared <-> strict voxel) with the PDHG oracle.
+- Local optimality check (local_check.py): a first cloud-CPU test (all 6,084 Core swaps, 10x10 ring swaps) found an improving
+  Core swap for the 503.61 solution -> 502.02 (DVH ok), so it is not single-swap locally optimal. Full run on the GPU pending.
 - Lower bound: stronger formulation than Big-M for the ring DVH limit.
 - A100 runs (Jetstream2 GPU); proton case.
 - Proton case (`gen_dij.py proton`, 10,682 spots).
