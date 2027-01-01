@@ -36,7 +36,9 @@ Target [50, 55] Gy; Core V25 <= 10% (k = 26 of 260); 3-cm normal-tissue ring V30
 | batched ARR + ART, 8 chains | PDHG + simplex check | GTX 1060 | 3 | 584.84, 579.25, 574.48 |
 | batched ARR + ART, 16 chains | PDHG + simplex check | GTX 1060 | 3 | 580.32, 579.45, 588.75 |
 | batched ARR + ART, 4 chains, 900 s | PDHG + simplex check | GTX 1060 | 3 | 550.27, 541.73, 542.26 |
-| **batched ARR + ART, 4 chains, 3600 s** | PDHG + simplex check | GTX 1060 | 3 | **506.43, 503.61, 509.59** |
+| batched ARR + ART, 4 chains, 3600 s | PDHG + simplex check | GTX 1060 | 3 | 506.43, 503.61, 509.59 |
+| **batched ARR + ART, 4 chains, 10800 s** | PDHG + simplex check | GTX 1060 | 3 | **496.91, 492.20, 494.23** |
+| 3600 s seed-2 solution (503.61) + single-swap descent, 1 h | PDHG screen + simplex | GTX 1060 | 1 | 495.56 |
 
 Summary over seeds 1–6 (300 s each):
 
@@ -103,8 +105,33 @@ Best exact value found by each elapsed time (the first 900 s repeat the 900 s ru
   503.61, 507.41), and the three seeds end within 6 of each other: the run-to-run spread shrinks with time.
 - Mean 506.54 is 15.3% below ART; best 503.61 is 15.8% below ART.
 
+### Three-hour runs (4 chains, 10800 s, seeds 1-3)
+| seed | 900 s | 1800 s | 3600 s | 5400 s | 7200 s | 9000 s | 10800 s | last improvement |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 550.27 | 526.11 | 506.43 | 498.83 | 496.91 | 496.91 | 496.91 | 6267 s (round 259 of 440) |
+| 2 | 541.73 | 521.94 | 503.61 | 497.61 | 495.70 | 495.70 | 492.20 | 9994 s (round 470 of 489) |
+| 3 | 542.26 | 527.09 | 510.28 | 499.62 | 496.05 | 494.23 | 494.23 | 7482 s (round 323 of 444) |
+
+- The method levels off after about two hours: mean 494.45 at 10800 s vs 499.02 at 7200 s
+  (seeds 1 and 3 made no progress in their last hour). Best 492.20, 17.7% below ART.
+- The first 3600 s do not exactly repeat the 3600 s runs (e.g. seed 3: 510.28 vs 509.59): the time
+  checks fall at different rounds, so the random streams drift apart.
+
+### Single-swap descent (local_check.py)
+Starting from the 3600 s seed-2 solution (503.61), each iteration screens all 6,084 Core swaps and
+10,000 ring swaps (top 100 strict voxels by LP dual x top 100 spared voxels by smallest excess) with
+PDHG (3,000 warm-started iterations), rechecks the best 40 with simplex, and applies the best improving swap.
+In one hour (GTX 1060) it applied 6 swaps: 503.61 -> 502.02 (Core) -> 500.11 -> 498.81 -> 497.48
+-> 496.39 -> 495.56 (ring); DVH ok.
+
+- The 1-hour limit cut the 7th iteration after 1 of 63 batches, so the run ended without establishing
+  local optimality (the script's "LOCAL OPTIMUM" message there was a bug, now fixed).
+- Every improving swap was found by the simplex recheck, never by PDHG alone: the improvements
+  (1-2 per swap) are smaller than PDHG's error at 3,000 iterations, but PDHG still ranks them into the top 40.
+- One hour of descent from 503.61 reached 495.56, about what 1.5-2 more hours of ARR achieved (~495-497).
+
 Every reported value is an exact simplex value whose DVH feasibility was rechecked independently.
-The best, 503.61, is 15.8% below ART. With no useful lower bound, the optimality gap is unknown.
+The best, 492.20, is 17.7% below ART. With no useful lower bound, the optimality gap is unknown.
 
 ### Lower bounds (lower_bound.py)
 Partial relaxations are valid lower bounds: relax some OAR binaries to [0,1] (for one OAR alone this
@@ -152,9 +179,8 @@ Note: all HiGHS instances in one process must use the same `threads` value, othe
 with model status "Not Set".
 
 ## Next steps
-- Budgets beyond 3600 s (still improving at 3600 s); fix the simplex work per round so that chain counts can be compared fairly.
-- Local optimality check (local_check.py): a first cloud-CPU test (all 6,084 Core swaps, 10x10 ring swaps) found an improving
-  Core swap for the 503.61 solution -> 502.02 (DVH ok), so it is not single-swap locally optimal. Full run on the GPU pending.
+- Single-swap descent from the best 3-hour solution (492.20) until a complete screen finds no improving swap.
+- Fix the simplex work per round so that chain counts can be compared fairly.
 - Lower bound: stronger formulation than Big-M for the ring DVH limit.
 - A100 runs (Jetstream2 GPU); proton case.
 - Proton case (`gen_dij.py proton`, 10,682 spots).

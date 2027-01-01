@@ -66,6 +66,7 @@ while time.time() - t0 < a.time:
     print(f"[{time.time()-t0:7.1f}s] incumbent {obj0:.4f}; screening {len(swaps)} swaps "
           f"(Core {sum(s[0]==0 for s in swaps)}, ring {sum(s[0]==1 for s in swaps)})", flush=True)
     vals = np.full(len(swaps), np.inf)
+    complete = True
     for b0 in range(0, len(swaps), a.B):
         chunk = swaps[b0:b0 + a.B]
         batch = [apply(masks, s) for s in chunk]
@@ -75,6 +76,7 @@ while time.time() - t0 < a.time:
         v, *_ = G.solve_batch(batch, iters=a.iters, x0=x0b, y0=y0b)
         vals[b0:b0 + len(chunk)] = v[: len(chunk)]
         if time.time() - t0 > a.time:
+            complete = b0 + a.B >= len(swaps)
             break
     order = np.argsort(vals)
     n_pdhg_better = int((vals < obj0 - 1e-6).sum())
@@ -85,10 +87,15 @@ while time.time() - t0 < a.time:
             best_ex, best_sw = e, swaps[r]
     print(f"[{time.time()-t0:7.1f}s] PDHG: {n_pdhg_better} swaps below incumbent (best PDHG {vals[order[0]]:.4f}); "
           f"simplex recheck of top {a.recheck}: best {best_ex:.4f}", flush=True)
-    history.append(dict(t=time.time() - t0, incumbent=obj0, n_swaps=len(swaps), n_pdhg_better=n_pdhg_better,
-                        best_pdhg=float(vals[order[0]]), best_exact=best_ex))
+    n_screened = int(np.isfinite(vals).sum())
+    history.append(dict(t=time.time() - t0, incumbent=obj0, n_swaps=len(swaps), n_screened=n_screened,
+                        n_pdhg_better=n_pdhg_better, best_pdhg=float(vals[order[0]]), best_exact=best_ex))
     if best_sw is None:
-        print("LOCAL OPTIMUM: no single swap in the neighbourhood improves the incumbent", flush=True)
+        if complete:
+            print("LOCAL OPTIMUM: no single swap in the neighbourhood improves the incumbent "
+                  "(PDHG screen of all swaps + simplex recheck of the best ones)", flush=True)
+        else:
+            print(f"TIME LIMIT: only {n_screened} of {len(swaps)} swaps screened; local optimality NOT established", flush=True)
         break
     masks = apply(masks, best_sw); improved_total += 1
     print(f"   applied swap in {'Core' if best_sw[0]==0 else 'ring'}: release {best_sw[1]}, spare {best_sw[2]} -> {best_ex:.4f}", flush=True)
