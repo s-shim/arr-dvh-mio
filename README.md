@@ -112,7 +112,7 @@ Best exact value found by each elapsed time (the first 900 s repeat the 900 s ru
 | 2 | 541.73 | 521.94 | 503.61 | 497.61 | 495.70 | 495.70 | 492.20 | 9994 s (round 470 of 489) |
 | 3 | 542.26 | 527.09 | 510.28 | 499.62 | 496.05 | 494.23 | 494.23 | 7482 s (round 323 of 444) |
 
-- The method levels off after about two hours: mean 494.45 at 10800 s vs 499.02 at 7200 s
+- The method levels off after about two hours: mean 494.45 at 10800 s vs 496.22 at 7200 s
   (seeds 1 and 3 made no progress in their last hour). Best 492.20, 17.7% below ART.
 - The first 3600 s do not exactly repeat the 3600 s runs (e.g. seed 3: 510.28 vs 509.59): the time
   checks fall at different rounds, so the random streams drift apart.
