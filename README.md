@@ -39,6 +39,9 @@ Target [50, 55] Gy; Core V25 <= 10% (k = 26 of 260); 3-cm normal-tissue ring V30
 | batched ARR + ART, 4 chains, 3600 s | PDHG + simplex check | GTX 1060 | 3 | 506.43, 503.61, 509.59 |
 | **batched ARR + ART, 4 chains, 10800 s** | PDHG + simplex check | GTX 1060 | 3 | **496.91, 492.20, 494.23** |
 | 3600 s seed-2 solution (503.61) + single-swap descent, 1 h | PDHG screen + simplex | GTX 1060 | 1 | 495.56 |
+| 10800 s seed-2 solution (492.20) + single-swap descent, 3 h | PDHG screen + simplex | GTX 1060 | 1 | 480.50 (time limit) |
+| 10800 s seed-2 solution (492.20) + exact single-swap descent | simplex, 64 cores | Anvil CPU | 1 | 479.53 (local optimum, 46 min) |
+| **10800 s seed-3 solution (494.23) + exact single-swap descent** | simplex, 64 cores | Anvil CPU | 1 | **467.17 (local optimum, 77 min)** |
 
 Summary over seeds 1–6 (300 s each):
 
@@ -130,8 +133,26 @@ In one hour (GTX 1060) it applied 6 swaps: 503.61 -> 502.02 (Core) -> 500.11 -> 
   (1-2 per swap) are smaller than PDHG's error at 3,000 iterations, but PDHG still ranks them into the top 40.
 - One hour of descent from 503.61 reached 495.56, about what 1.5-2 more hours of ARR achieved (~495-497).
 
+### Descent from the 3-hour solutions: GPU screen vs exact CPU
+| start | method | neighbourhood per iteration | time | swaps | result |
+|---|---|---|---|---|---|
+| seed 2, 492.20 | local_check.py: PDHG screen (3,000 iters) + simplex recheck of top 40, GTX 1060 | 6,084 Core + 100 x 100 ring | 3 h (limit) | 19 | 480.50 |
+| seed 2, 492.20 | local_check_mp.py: every swap solved exactly, 64 Anvil cores | 6,084 Core + 300 x 300 ring | 46 min | 20 | 479.53, local optimum |
+| seed 3, 494.23 | local_check_mp.py, 64 Anvil cores | 6,084 Core + 300 x 300 ring | 77 min | 33 | **467.17**, local optimum |
+
+- For descent, warm-started exact simplex on CPU cores beats the GPU screen: a swap changes two row bounds,
+  so dual simplex needs few pivots (about 0.09 s per swap per core on a shared Anvil node, 96,084 swaps in
+  about 135 s on 64 cores), while PDHG redoes thousands of iterations per swap and its error (about 2 at the end)
+  exceeds the size of each improvement (0.06-1). PDHG remains the right tool for ARR's many, very different walkers.
+- Exact screening found many improving swaps in the ARR solutions: 199 (seed 2) and 813 (seed 3) at the first iteration.
+- The ARR value does not predict the value after descent: seed 3 started 2 worse than seed 2 and ended 12 better
+  (different basins), so descending several ARR solutions is worthwhile.
+- "Local optimum" here means: every swap in the neighbourhood (all Core swaps; ring swaps among the top 300 strict
+  voxels by LP dual x the 300 spared voxels with the smallest dose excess) was solved exactly and none improves.
+  It is not local optimality over all ~10 million ring swaps (estimated about 2 h per iteration on 128 cores).
+
 Every reported value is an exact simplex value whose DVH feasibility was rechecked independently.
-The best, 492.20, is 17.7% below ART. With no useful lower bound, the optimality gap is unknown.
+The best, 467.17, is 21.9% below ART. With no useful lower bound, the optimality gap is unknown.
 
 ### Lower bounds (lower_bound.py)
 Partial relaxations are valid lower bounds: relax some OAR binaries to [0,1] (for one OAR alone this
@@ -165,7 +186,8 @@ Throughput at 3,000 iterations: 1,347 ms per LP alone, 32 ms per LP in batches o
 | results/simplex, results/gpu | logs (json) and best solutions (npz: y masks per OAR and x) |
 | README_desktop.md | setup for a local NVIDIA GPU (WSL, jax[cuda12]) |
 | lower_bound.py, results/lower_bound | partial-relaxation lower bounds (HiGHS MIP) |
-| local_check.py, results/local_check | single-swap local optimality check and descent (PDHG screen, simplex verify) |
+| local_check.py, results/local_check | single-swap descent with PDHG screening and simplex recheck (GPU) |
+| local_check_mp.py, slurm_local_check.sh | single-swap descent with every swap solved exactly, parallel over CPU cores (Anvil) |
 
 ## Reproduce
 ```bash
@@ -179,7 +201,8 @@ Note: all HiGHS instances in one process must use the same `threads` value, othe
 with model status "Not Set".
 
 ## Next steps
-- Single-swap descent from the best 3-hour solution (492.20) until a complete screen finds no improving swap.
+- Exact descent from more ARR solutions (seed 1, every chain incumbent); ARR with exact single-swap polish on 128 cores.
+- Full-ring neighbourhood check of the 467.17 solution (FULL=1).
 - Fix the simplex work per round so that chain counts can be compared fairly.
 - Lower bound: stronger formulation than Big-M for the ring DVH limit.
 - A100 runs (Jetstream2 GPU); proton case.
