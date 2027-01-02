@@ -1,0 +1,185 @@
+{
+ "args": {
+  "sol": "results/gpu/best_batch_arr_c4_t10800_centroid_2.npz",
+  "kin": 100,
+  "kout": 100,
+  "B": 256,
+  "iters": 3000,
+  "recheck": 40,
+  "time": 10800.0
+ },
+ "final": 480.50083521464046,
+ "history": [
+  {
+   "t": 570.6876964569092,
+   "incumbent": 492.20492568513436,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 493.57354736328125,
+   "best_exact": 491.0686588508295
+  },
+  {
+   "t": 1164.667636871338,
+   "incumbent": 491.0686588512828,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 492.114501953125,
+   "best_exact": 490.0069843285755
+  },
+  {
+   "t": 1757.8234949111938,
+   "incumbent": 490.00698432857075,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 491.1153259277344,
+   "best_exact": 489.35268493861133
+  },
+  {
+   "t": 2350.60995054245,
+   "incumbent": 489.3526849386152,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 490.53466796875,
+   "best_exact": 488.53178031107035
+  },
+  {
+   "t": 2942.9119493961334,
+   "incumbent": 488.53178032422767,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 489.25714111328125,
+   "best_exact": 487.8057779303592
+  },
+  {
+   "t": 3534.854948282242,
+   "incumbent": 487.8057779248535,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 488.9443054199219,
+   "best_exact": 487.1665665485617
+  },
+  {
+   "t": 4126.202225923538,
+   "incumbent": 487.16656654919683,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 488.5379943847656,
+   "best_exact": 486.60431025874925
+  },
+  {
+   "t": 4716.74049115181,
+   "incumbent": 486.6043101596185,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 488.1062316894531,
+   "best_exact": 486.257598315474
+  },
+  {
+   "t": 5308.224287986755,
+   "incumbent": 486.2575983156995,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 487.7879943847656,
+   "best_exact": 485.83044801774923
+  },
+  {
+   "t": 5900.660000085831,
+   "incumbent": 485.83044802118025,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 487.35455322265625,
+   "best_exact": 484.7138876629691
+  },
+  {
+   "t": 6492.278884649277,
+   "incumbent": 484.7138939758099,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 485.97564697265625,
+   "best_exact": 484.3874965472446
+  },
+  {
+   "t": 7086.281005620956,
+   "incumbent": 484.38749654812636,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 485.1593017578125,
+   "best_exact": 483.1898595588723
+  },
+  {
+   "t": 7679.046037912369,
+   "incumbent": 483.18985955887734,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 484.7203063964844,
+   "best_exact": 482.49472950401764
+  },
+  {
+   "t": 8272.332136631012,
+   "incumbent": 482.49472950405203,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 483.80230712890625,
+   "best_exact": 481.7911395562957
+  },
+  {
+   "t": 8865.99109697342,
+   "incumbent": 481.79113665093286,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 483.46563720703125,
+   "best_exact": 481.1977467296389
+  },
+  {
+   "t": 9458.397236347198,
+   "incumbent": 481.19774672976916,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 482.94525146484375,
+   "best_exact": 481.0073427930711
+  },
+  {
+   "t": 10052.602292776108,
+   "incumbent": 481.007342793426,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 482.59942626953125,
+   "best_exact": 480.85886799377784
+  },
+  {
+   "t": 10646.394396543503,
+   "incumbent": 480.8588680084059,
+   "n_swaps": 16084,
+   "n_screened": 16084,
+   "n_pdhg_better": 0,
+   "best_pdhg": 482.55078125,
+   "best_exact": 480.55641694799283
+  },
+  {
+   "t": 10806.320520877838,
+   "incumbent": 480.55641694800437,
+   "n_swaps": 16084,
+   "n_screened": 4096,
+   "n_pdhg_better": 0,
+   "best_pdhg": 484.0614318847656,
+   "best_exact": 480.50083523582896
+  }
+ ]
+}
