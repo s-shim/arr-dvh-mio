@@ -57,3 +57,17 @@ final line rechecks DVH feasibility. Results: res_batch_arr_*.json, best_batch_a
 Reference (300 s budget): ART 598.07; simplex ARR+ART seeds 1-6 best 589.71 (mean 595.25).
 Cloud CPU smoke test, B=16, 271 s: 577.33 (DVH ok).
 If a round takes more than ~100 s on the GTX 1060, lower --B to 64 or --steps to 10.
+
+## 5. Exact single-swap descent on a 128-core CPU node (Purdue Anvil)
+`local_check_mp.py` solves every swap exactly with warm-started HiGHS dual simplex, one process per
+core (about 0.033 s per swap LP per core, measured on a cloud CPU), so no improving swap is missed.
+```bash
+# once, on an Anvil login node
+module load anaconda
+conda create -n arr python=3.12 numpy scipy -y && conda activate arr && pip install highspy
+git clone https://github.com/s-shim/arr-dvh-mio.git && cd arr-dvh-mio
+mybalance                      # account name for #SBATCH -A
+# edit <ACCOUNT> in slurm_local_check.sh, then
+sbatch slurm_local_check.sh              # guided: 6,084 Core + 300 x 300 ring swaps per iteration
+FULL=1 sbatch slurm_local_check.sh       # all single swaps (~10 million per iteration)
+```
