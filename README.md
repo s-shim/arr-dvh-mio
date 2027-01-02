@@ -138,12 +138,16 @@ In one hour (GTX 1060) it applied 6 swaps: 503.61 -> 502.02 (Core) -> 500.11 -> 
 |---|---|---|---|---|---|
 | seed 2, 492.20 | local_check.py: PDHG screen (3,000 iters) + simplex recheck of top 40, GTX 1060 | 6,084 Core + 100 x 100 ring | 3 h (limit) | 19 | 480.50 |
 | seed 2, 492.20 | local_check_mp.py: every swap solved exactly, 64 Anvil cores | 6,084 Core + 300 x 300 ring | 46 min | 20 | 479.53, local optimum |
-| seed 3, 494.23 | local_check_mp.py, 64 Anvil cores | 6,084 Core + 300 x 300 ring | 77 min | 33 | **467.17**, local optimum |
+| seed 3, 494.23 | local_check_mp.py, 64 Anvil cores (shared) | 6,084 Core + 300 x 300 ring | 77 min | 33 | **467.17**, local optimum |
+| seed 3, 494.23 | local_check_mp.py, 128 Anvil cores (wholenode) | 6,084 Core + 300 x 300 ring | 45 min | 33 | 467.17, local optimum (same path) |
 
 - For descent, warm-started exact simplex on CPU cores beats the GPU screen: a swap changes two row bounds,
   so dual simplex needs few pivots (about 0.09 s per swap per core on a shared Anvil node, 96,084 swaps in
   about 135 s on 64 cores), while PDHG redoes thousands of iterations per swap and its error (about 2 at the end)
   exceeds the size of each improvement (0.06-1). PDHG remains the right tool for ARR's many, very different walkers.
+- Scaling: 128 cores (a whole node) took 2,718 s vs 4,646 s on 64 cores (median iteration 79.5 s vs 135.9 s),
+  a 1.71x speedup (86% parallel efficiency; about 0.11 s per swap per core). The 34 incumbents and the final
+  467.1724 are identical: the exact descent is deterministic and independent of the core count.
 - Exact screening found many improving swaps in the ARR solutions: 199 (seed 2) and 813 (seed 3) at the first iteration.
 - The ARR value does not predict the value after descent: seed 3 started 2 worse than seed 2 and ended 12 better
   (different basins), so descending several ARR solutions is worthwhile.
